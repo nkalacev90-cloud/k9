@@ -1,28 +1,76 @@
 const express = require('express');
 const app = express();
+const PORT = 3000;
 
+// Middleware для парсинга JSON
+app.use(express.json());
 
-app.get('/users/:id', (req, res) => {
-  const userId = req.params.id;
-  res.send('Пользователь с ID ${userId}');
+// В памяти храним «базу данных» пользователей
+let users = [
+  { id: 1, name: 'Анна', age: 25 },
+  { id: 2, name: 'Борис', age: 30 }
+];
+
+// GET — получить всех пользователей
+app.get('/api/users', (req, res) => {
+  res.json(users);
 });
 
-app.post('/users', (req, res) => {
-  const newUser = req.body;
-  res.send('Пользователь добавлен');
+// GET — получить пользователя по ID
+app.get('/api/users/:id', (req, res) => {
+  const userId = parseInt(req.params.id, 10);
+  const user = users.find(u => u.id === userId);
+  if (user) {
+    res.json(user);
+  } else {
+    res.status(404).json({ error: 'Пользователь не найден' });
+  }
 });
 
-app.put('/users/:id', (req, res) => {
-  const userId = req.params.id;
-  const updatedData = req.body;
-  res.send(`Пользователь с ID ${userId} обновлён`);
+// POST — создать нового пользователя
+app.post('/api/users', (req, res) => {
+  const { name, age } = req.body;
+  if (!name || !age) {
+    return res.status(400).json({ error: 'Имя и возраст обязательны' });
+  }
+  const newUser = {
+    id: users.length > 0 ? Math.max(...users.map(u => u.id)) + 1 : 1,
+    name,
+    age
+  };
+  users.push(newUser);
+  res.status(201).json(newUser);
 });
 
-app.delete('/users/:id', (req, res) => {
-  const userId = req.params.id;
-  res.send(`Пользователь с ID ${userId} удалён`);
+// PUT — обновить пользователя по ID
+app.put('/api/users/:id', (req, res) => {
+  const userId = parseInt(req.params.id, 10);
+  const userIndex = users.findIndex(u => u.id === userId);
+  if (userIndex === -1) {
+    return res.status(404).json({ error: 'Пользователь не найден' });
+  }
+  const { name, age } = req.body;
+  users[userIndex] = { id: userId, name, age };
+  res.json(users[userIndex]);
 });
 
-app.listen(3000, () => {
-  console.log('Сервер запущен на порту 2000');
+// DELETE — удалить пользователя по ID
+app.delete('/api/users/:id', (req, res) => {
+  const userId = parseInt(req.params.id, 10);
+  const userIndex = users.findIndex(u => u.id === userId);
+  if (userIndex === -1) {
+    return res.status(404).json({ error: 'Пользователь не найден' });
+  }
+  const deletedUser = users.splice(userIndex, 1)[0];
+  res.json({ message: 'Пользователь удалён', user: deletedUser });
+});
+
+// use — middleware для логирования всех запросов
+app.use((req, res, next) => {
+  console.log(`[${new Date().toISOString()}] ${req.method} ${req.path}`);
+  next();
+});
+
+app.listen(PORT, () => {
+  console.log(`Сервер запущен на порту ${PORT}`);
 });

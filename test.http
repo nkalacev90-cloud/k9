@@ -1,0 +1,26 @@
+### Получить всех пользователей (GET)
+GET http://localhost:3000/api/users
+
+### Получить пользователя с ID=1 (GET)
+GET http://localhost:3000/api/users/1
+
+### Создать нового пользователя (POST)
+POST http://localhost:3000/api/users
+Content-Type: application/json
+
+{
+  "name": "Виктор",
+  "age": 28
+}
+
+### Обновить пользователя с ID=2 (PUT)
+PUT http://localhost:3000/api/users/2
+Content-Type: application/json
+
+{
+  "name": "Борис Обновлённый",
+  "age": 31
+}
+
+### Удалить пользователя с ID=1 (DELETE)
+DELETE http://localhost:3000/api/users/1

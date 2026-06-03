@@ -1,52 +1,58 @@
-const express = require("express");
-
+const express = require('express');
 const app = express();
 
-app.use("/audios", function(request, response, next){
-       console.log("Middleware 1");
-       next();
-});
-
-app.use(express.static(__dirname + "/public"))
-app.use("/", function(request, response, next){
-       console.log("Middleware 2");
-       response.sendFile(__dirname + "/index.html")
-       next();
-}); 
-
-app.use("/bar", function (request, response) {
-    response.status(404).send('Простите но мы не роботаем с алкошами')
+app.use('/', function (request, response, next){
+    console.log("1")
+    next();
 })
 
-app.use("/storage", function (request, response) {
+app.use('/news', function (request, response, next){
+    console.log("2")
+    next();
+})
+
+app.use('/statistics', function (request, response, next){
+    console.log("3")
+    next();
+})
+
+app.use('/audios', function (request, response, next){
+    console.log("4")
+    next();
+})
+
+app.use(express.static(__dirname + "/public"));
+
+app.use('/bar', function(request, response){
+    response.status(404).send(`Мы не работаем для алкошей`)
+})
+
+app.use('/bank', function(request, response){
     response.sendStatus(403)
 })
 
-app.use("/statistics", function(request, response, next){
-       console.log("Middleware 3");
-       next();
+app.get('/', function(request, response){
+ response.send("Привет Николай")
+})
+
+app.get('/news', function(request, response){
+    response.send("Сегодня пятница братан")
+
+})
+
+app.get('/statistics', function(request, response){
+    response.send("На паре минимум 3 человека")
+})
+
+app.get('/audios', function(request, response){
+    response.send("Весна")
+})
+
+app.get(/(bo)?u*k+/, (request, response) => {
+  response.send("Hello");
 });
 
-app.use("news", function(request, response, next){
-       console.log("Middleware 4");
-       next();
+
+app.listen(3000, () => {
+  console.log('Сервер работает на порту 3000');
 });
-
-app.get("/", function(request, response){
-    response.send("<h1>Привет Николай</h1>")
-});
-
-app.get("/news", function(request, response){
-    response.send("<h1>Сегодня пятница братан</h1>")
-});
-
-
-app.get("/statistics", function(request, response){
-    response.send("<h1>На каждой паре как минимум 3 человека</h1>")
-});
-
-app.get("/au+(di)?os*", function(request, response){
-    response.send("<h1>Весна</h1>")
-});
-
-app.listen(3000);
